@@ -2,7 +2,7 @@
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, panic_with_error, symbol_short, token, Address, BytesN, Env,
-    Vec,
+    Symbol, Vec,
 };
 
 pub mod admin;
@@ -19,6 +19,7 @@ pub mod credential;
 pub mod credential_rate_limit;
 pub mod credential_tamper_detection;
 pub mod credential_lockout;
+pub mod credential_grace_period;
 pub mod credit_score;
 pub mod detection;
 pub mod cross_chain;
@@ -5067,6 +5068,64 @@ impl QuorumCreditContract {
         credential_id: BytesN<32>,
     ) -> Result<credential_tamper_detection::ForensicHistory, ContractError> {
         credential_tamper_detection::get_credential_forensic_history(&env, &credential_id)
+    }
+
+    // ── Issue #1800: Credential Expiration Grace Period ──────────────────────
+
+    /// Sets the grace period, in seconds, for a credential type. `0` disables grace.
+    /// Admin-approved.
+    pub fn set_credential_grace_period(
+        env: Env,
+        admin_signers: Vec<Address>,
+        credential_type: Symbol,
+        grace_period_secs: u64,
+    ) -> Result<(), ContractError> {
+        helpers::require_admin_approval(&env, &admin_signers);
+        credential_grace_period::set_grace_period(&env, credential_type, grace_period_secs)
+    }
+
+    /// Returns the grace period, in seconds, for a credential type.
+    pub fn get_credential_grace_period(env: Env, credential_type: Symbol) -> u64 {
+        credential_grace_period::get_grace_period(&env, &credential_type)
+    }
+
+    /// Registers when a credential expires. Each credential is registered once.
+    /// Admin-approved.
+    pub fn register_credential_expiry(
+        env: Env,
+        admin_signers: Vec<Address>,
+        credential_id: BytesN<32>,
+        credential_type: Symbol,
+        expires_at: u64,
+    ) -> Result<credential_grace_period::CredentialExpiry, ContractError> {
+        helpers::require_admin_approval(&env, &admin_signers);
+        credential_grace_period::register_expiry(&env, credential_id, credential_type, expires_at)
+    }
+
+    /// Returns whether a credential is `Valid`, in `Grace`, or `Expired`.
+    pub fn get_credential_status(
+        env: Env,
+        credential_id: BytesN<32>,
+    ) -> Result<credential_grace_period::CredentialStatus, ContractError> {
+        credential_grace_period::get_status(&env, &credential_id)
+    }
+
+    /// Verifies a credential. During grace, returns partial access
+    /// (`full_access = false`) and records usage. Fails with `CredentialExpired`
+    /// once the grace period has ended.
+    pub fn verify_credential_with_grace(
+        env: Env,
+        credential_id: BytesN<32>,
+    ) -> Result<credential_grace_period::PartialVerification, ContractError> {
+        credential_grace_period::verify_with_grace(&env, &credential_id)
+    }
+
+    /// Returns grace period usage and notification state for a credential.
+    pub fn get_credential_grace_stats(
+        env: Env,
+        credential_id: BytesN<32>,
+    ) -> credential_grace_period::GraceStats {
+        credential_grace_period::get_stats(&env, &credential_id)
     }
 
 }

@@ -301,6 +301,18 @@ pub fn contract_error_meta(env: &Env, err: ContractError) -> (String, String) {
             String::from_str(env, "InvalidLockoutConfig"),
             String::from_str(env, "Invalid lockout configuration. Max attempts and duration must be positive."),
         ),
+        ContractError::CredentialNotFound => (
+            String::from_str(env, "CredentialNotFound"),
+            String::from_str(env, "No credential record found for this credential_id."),
+        ),
+        ContractError::CredentialExpired => (
+            String::from_str(env, "CredentialExpired"),
+            String::from_str(env, "Credential has expired and its grace period has ended."),
+        ),
+        ContractError::InvalidGracePeriod => (
+            String::from_str(env, "InvalidGracePeriod"),
+            String::from_str(env, "Grace period is outside the allowed range."),
+        ),
         ContractError::CredentialAlreadyExists => (
             String::from_str(env, "CredentialAlreadyExists"),
             String::from_str(env, "Credential metadata is already registered for this credential_id."),
@@ -753,6 +765,14 @@ EmergencyBypassNotAuthorised = 131,
     CredentialLocked = 243,
     /// Lockout configuration is invalid (max attempts and duration must be > 0).
     InvalidLockoutConfig = 244,
+
+    // ── Issue #1800: Credential Expiration Grace Period ──────────────────────
+    /// No expiry record found for the requested credential_id.
+    CredentialNotFound = 245,
+    /// Credential is past its grace period and can no longer be verified.
+    CredentialExpired = 246,
+    /// Grace period is outside the allowed range.
+    InvalidGracePeriod = 247,
 
     // ── Issue #1799: Credential Metadata Tamper Detection ────────────────────
     /// Credential metadata is already registered for this credential_id.

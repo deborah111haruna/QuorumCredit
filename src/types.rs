@@ -1115,6 +1115,14 @@ pub enum DataKey {
     /// credential_id → Vec<TamperAlert> detected tampering events
     CredentialTamperAlerts(BytesN<32>),
 
+    // ── Issue #1800: Credential Expiration Grace Period ──────────────────────
+    /// credential_type → grace period in seconds
+    CredentialGracePeriod(Symbol),
+    /// credential_id → CredentialExpiry record
+    CredentialExpiry(BytesN<32>),
+    /// credential_id → GraceStats usage and notification state
+    CredentialGraceStats(BytesN<32>),
+
 }
 
 /// Issue #867: Shared collateral pool backed by multiple vouchers.
