@@ -1123,6 +1123,9 @@ pub enum DataKey {
     /// credential_id → GraceStats usage and notification state
     CredentialGraceStats(BytesN<32>),
 
+    // ── Issue #1801: Quorum Slice Difficulty Scoring ─────────────────────────
+    /// slice_id → Vec<DifficultySnapshot> difficulty change history
+    SliceDifficultyHistory(u64),
 }
 
 /// Issue #867: Shared collateral pool backed by multiple vouchers.

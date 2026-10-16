@@ -48,6 +48,7 @@ pub mod vouch_syndication;
 pub mod loan_tokenization;
 pub mod pool_composability;
 pub mod quorum_slice_healing;
+pub mod quorum_slice_difficulty;
 pub mod vouch_milestones;
 pub mod recurring_payment;
 pub mod loan_priority;
@@ -5128,4 +5129,30 @@ impl QuorumCreditContract {
         credential_grace_period::get_stats(&env, &credential_id)
     }
 
+    // ── Issue #1801: Quorum Slice Difficulty Scoring ─────────────────────────
+
+    /// Computes a slice's difficulty score (0–100, higher is harder) from its
+    /// failure rate, consensus latency and size. Changes are recorded in the
+    /// slice's difficulty history.
+    pub fn calculate_slice_difficulty(env: Env, slice_id: u64) -> Result<u32, ContractError> {
+        quorum_slice_difficulty::calculate_slice_difficulty(&env, slice_id)
+    }
+
+    /// Returns the recorded difficulty history for a slice, oldest first.
+    pub fn get_slice_difficulty_history(
+        env: Env,
+        slice_id: u64,
+    ) -> Vec<quorum_slice_difficulty::DifficultySnapshot> {
+        quorum_slice_difficulty::get_difficulty_history(&env, slice_id)
+    }
+
+    /// Ranks candidate slices by difficulty, easiest first, keeping only those at
+    /// or below `max_difficulty`.
+    pub fn recommend_slices_by_difficulty(
+        env: Env,
+        candidate_slice_ids: Vec<u64>,
+        max_difficulty: u32,
+    ) -> Vec<quorum_slice_difficulty::SliceRecommendation> {
+        quorum_slice_difficulty::recommend_slices(&env, &candidate_slice_ids, max_difficulty)
+    }
 }
