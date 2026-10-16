@@ -293,6 +293,14 @@ pub fn contract_error_meta(env: &Env, err: ContractError) -> (String, String) {
             String::from_str(env, "MetadataHashMismatch"),
             String::from_str(env, "Credential metadata hash does not match. Metadata may have been modified."),
         ),
+        ContractError::CredentialLocked => (
+            String::from_str(env, "CredentialLocked"),
+            String::from_str(env, "Credential holder is locked out after too many failed verifications."),
+        ),
+        ContractError::InvalidLockoutConfig => (
+            String::from_str(env, "InvalidLockoutConfig"),
+            String::from_str(env, "Invalid lockout configuration. Max attempts and duration must be positive."),
+        ),
         ContractError::QuorumSliceNotFound => (
             String::from_str(env, "QuorumSliceNotFound"),
             String::from_str(env, "Quorum slice not found."),
@@ -735,4 +743,11 @@ EmergencyBypassNotAuthorised = 131,
     // ── Issue #1736: SBT Marketplace Integration ──────────────────────────────
     /// No marketplace listing found for the requested sbt_id.
     SbtMarketplaceListingNotFound = 242,
+
+    // ── Issue #1798: Credential Holder Key Lockout ───────────────────────────
+    /// Holder is locked out after too many failed credential verifications.
+    CredentialLocked = 243,
+    /// Lockout configuration is invalid (max attempts and duration must be > 0).
+    InvalidLockoutConfig = 244,
+
 }

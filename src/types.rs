@@ -1102,6 +1102,13 @@ pub enum DataKey {
     SbtMarketplaceIndex,
     /// Global marketplace statistics: SbtMarketplaceStats
     SbtMarketplaceStats,
+
+    // ── Issue #1798: Credential Holder Key Lockout ───────────────────────────
+    /// Global lockout configuration: LockoutConfig
+    CredentialLockoutConfig,
+    /// holder → LockoutRecord failed-verification tracking
+    CredentialLockout(Address),
+
 }
 
 /// Issue #867: Shared collateral pool backed by multiple vouchers.

@@ -18,6 +18,7 @@ pub mod cooldown_bypass;
 pub mod credential;
 pub mod credential_rate_limit;
 pub mod credential_tamper_detection;
+pub mod credential_lockout;
 pub mod credit_score;
 pub mod detection;
 pub mod cross_chain;
@@ -4976,4 +4977,50 @@ impl QuorumCreditContract {
     ) -> Option<attestor_analytics::AttestorLocation> {
         attestor_analytics::get_attestor_location(&env, &attestor)
     }
+
+    // ── Issue #1798: Credential Holder Key Lockout ───────────────────────────
+
+    /// Sets the lockout policy: how many consecutive failed verifications lock a
+    /// holder, and for how long. Admin-approved.
+    pub fn set_credential_lockout_config(
+        env: Env,
+        admin_signers: Vec<Address>,
+        max_failed_attempts: u32,
+        lockout_duration_secs: u64,
+    ) -> Result<credential_lockout::LockoutConfig, ContractError> {
+        helpers::require_admin_approval(&env, &admin_signers);
+        credential_lockout::set_lockout_config(&env, max_failed_attempts, lockout_duration_secs)
+    }
+
+    /// Returns the active lockout policy (defaults if never configured).
+    pub fn get_credential_lockout_config(env: Env) -> credential_lockout::LockoutConfig {
+        credential_lockout::get_lockout_config(&env)
+    }
+
+    /// Records the outcome of a credential verification for `holder`.
+    ///
+    /// Fails with `CredentialLocked` while the holder is locked out. Callers must
+    /// route every verification through this function so failures are counted.
+    pub fn record_credential_verification(
+        env: Env,
+        holder: Address,
+        success: bool,
+    ) -> Result<credential_lockout::LockoutRecord, ContractError> {
+        credential_lockout::record_verification_result(&env, &holder, success)
+    }
+
+    /// Returns the failed-verification record for `holder`, if any.
+    pub fn get_credential_lockout(
+        env: Env,
+        holder: Address,
+    ) -> Option<credential_lockout::LockoutRecord> {
+        credential_lockout::get_lockout_record(&env, &holder)
+    }
+
+    /// Clears a holder's lockout and failure counter. Admin-approved.
+    pub fn unlock_credential_holder(env: Env, admin_signers: Vec<Address>, holder: Address) {
+        helpers::require_admin_approval(&env, &admin_signers);
+        credential_lockout::unlock_holder(&env, &holder);
+    }
+
 }
