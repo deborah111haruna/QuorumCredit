@@ -1109,6 +1109,12 @@ pub enum DataKey {
     /// holder → LockoutRecord failed-verification tracking
     CredentialLockout(Address),
 
+    // ── Issue #1799: Credential Metadata Tamper Detection ────────────────────
+    /// credential_id → VersionedMetadata
+    CredentialMetadata(BytesN<32>),
+    /// credential_id → Vec<TamperAlert> detected tampering events
+    CredentialTamperAlerts(BytesN<32>),
+
 }
 
 /// Issue #867: Shared collateral pool backed by multiple vouchers.

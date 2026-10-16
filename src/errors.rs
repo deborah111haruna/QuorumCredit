@@ -301,6 +301,10 @@ pub fn contract_error_meta(env: &Env, err: ContractError) -> (String, String) {
             String::from_str(env, "InvalidLockoutConfig"),
             String::from_str(env, "Invalid lockout configuration. Max attempts and duration must be positive."),
         ),
+        ContractError::CredentialAlreadyExists => (
+            String::from_str(env, "CredentialAlreadyExists"),
+            String::from_str(env, "Credential metadata is already registered for this credential_id."),
+        ),
         ContractError::QuorumSliceNotFound => (
             String::from_str(env, "QuorumSliceNotFound"),
             String::from_str(env, "Quorum slice not found."),
@@ -750,4 +754,7 @@ EmergencyBypassNotAuthorised = 131,
     /// Lockout configuration is invalid (max attempts and duration must be > 0).
     InvalidLockoutConfig = 244,
 
+    // ── Issue #1799: Credential Metadata Tamper Detection ────────────────────
+    /// Credential metadata is already registered for this credential_id.
+    CredentialAlreadyExists = 248,
 }

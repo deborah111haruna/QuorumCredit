@@ -5023,4 +5023,50 @@ impl QuorumCreditContract {
         credential_lockout::unlock_holder(&env, &holder);
     }
 
+    // ── Issue #1799: Credential Metadata Tamper Detection ────────────────────
+
+    /// Registers the initial metadata for a credential, hashed for integrity.
+    /// The issuer must authorize.
+    pub fn register_credential_metadata(
+        env: Env,
+        issuer: Address,
+        credential_id: BytesN<32>,
+        metadata: soroban_sdk::String,
+    ) -> Result<credential_tamper_detection::VersionedMetadata, ContractError> {
+        issuer.require_auth();
+        credential_tamper_detection::register_credential_metadata(&env, credential_id, metadata, issuer)
+    }
+
+    /// Replaces a credential's metadata and appends a new hashed version.
+    /// Only the original issuer may update, and only if the record is untampered.
+    pub fn update_credential_metadata(
+        env: Env,
+        issuer: Address,
+        credential_id: BytesN<32>,
+        metadata: soroban_sdk::String,
+    ) -> Result<credential_tamper_detection::VersionedMetadata, ContractError> {
+        issuer.require_auth();
+        credential_tamper_detection::update_credential_metadata(&env, &credential_id, metadata, issuer)
+    }
+
+    /// Checks a credential's stored metadata against its recorded hash.
+    /// Returns `true` when tampering is detected and logs a tamper alert.
+    /// `detector` must authorize the check, so alerts record who ran it.
+    pub fn detect_metadata_tampering(
+        env: Env,
+        detector: Address,
+        credential_id: BytesN<32>,
+    ) -> Result<bool, ContractError> {
+        detector.require_auth();
+        credential_tamper_detection::detect_stored_tampering(&env, &credential_id, detector)
+    }
+
+    /// Returns the forensic record for a credential: version history and tamper alerts.
+    pub fn get_credential_forensic_history(
+        env: Env,
+        credential_id: BytesN<32>,
+    ) -> Result<credential_tamper_detection::ForensicHistory, ContractError> {
+        credential_tamper_detection::get_credential_forensic_history(&env, &credential_id)
+    }
+
 }
